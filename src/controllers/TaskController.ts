@@ -1,29 +1,27 @@
-// src/controllers/TaskController.ts
-
 import { Request, Response } from 'express';
 import { TaskService } from '../services/TaskService';
 
 const taskService = new TaskService();
 
 class TaskController {
-  create = (req: Request, res: Response) => {
+  create = async (req: Request, res: Response) => {
     const title = req.body.title;
 
-    const newTask = taskService.create({ title });
+    const newTask = await taskService.create({ title });
 
     return res.status(201).json(newTask);
   };
 
-  list = (req: Request, res: Response) => {
-    const tasks = taskService.list();
+  list = async (req: Request, res: Response) => {
+    const tasks = await taskService.getAll();
 
     return res.status(200).json(tasks);
   };
 
-  findById = (req: Request, res: Response) => {
+  findById = async (req: Request, res: Response) => {
     const id = Number(req.params.id);
 
-    const task = taskService.findById(id);
+    const task = await taskService.getById(id);
 
     if (!task) {
       return res.status(404).json({ error: 'Tarefa não encontrada' });
@@ -32,12 +30,12 @@ class TaskController {
     return res.status(200).json(task);
   };
 
-  update = (req: Request, res: Response) => {
+  update = async (req: Request, res: Response) => {
     const id = Number(req.params.id);
     const title = req.body.title;
     const completed = req.body.completed;
 
-    const updatedTask = taskService.update(id, { title, completed });
+    const updatedTask = await taskService.update(id, { title, completed });
 
     if (!updatedTask) {
       return res.status(404).json({ error: 'Tarefa não encontrada' });
@@ -46,10 +44,10 @@ class TaskController {
     return res.status(200).json(updatedTask);
   };
 
-  delete = (req: Request, res: Response) => {
+  delete = async (req: Request, res: Response) => {
     const id = Number(req.params.id);
 
-    const deleted = taskService.delete(id);
+    const deleted = await taskService.delete(id);
 
     if (!deleted) {
       return res.status(404).json({ error: 'Tarefa não encontrada' });

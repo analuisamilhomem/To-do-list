@@ -1,8 +1,4 @@
-interface Task {
-  id: number;
-  title: string;
-  completed: boolean;
-}
+import { prisma } from '../config/prismaClient';
 
 interface NewTask {
   title: string;
@@ -13,56 +9,57 @@ interface UpdateTask {
   completed?: boolean;
 }
 
-const tasks: Task[] = [];
-
 class TaskService {
-  create = (data: NewTask): Task => {
-    const newTask: Task = {
-      id: Math.random(),
-      title: data.title,
-      completed: false,
-    };
+  create = async (data: NewTask) => {
+    const newTask = await prisma.task.create({
+      data: {
+        title: data.title,
+        completed: false,
+      },
+    });
 
-    tasks.push(newTask);
     return newTask;
   };
 
-  list = (): Task[] => {
+  getAll = async () => {
+    const tasks = await prisma.task.findMany();
     return tasks;
   };
 
-  findById = (id: number): Task | undefined => {
-    const task = tasks.find((task) => task.id === id);
+  getById = async (id: number) => {
+    const task = await prisma.task.findUnique({
+      where: { id },
+    });
+
     return task;
   };
 
-  update = (id: number, data: UpdateTask): Task | undefined => {
-    const task = tasks.find((task) => task.id === id);
+  update = async (id: number, data: UpdateTask) => {
+    try {
+      const updatedTask = await prisma.task.update({
+        where: { id },
+        data: {
+          ...(data.title !== undefined && { title: data.title }),
+          ...(data.completed !== undefined && { completed: data.completed }),
+        },
+      });
 
-    if (!task) {
+      return updatedTask;
+    } catch (error) {
       return undefined;
     }
-
-    if (data.title !== undefined) {
-      task.title = data.title;
-    }
-
-    if (data.completed !== undefined) {
-      task.completed = data.completed;
-    }
-
-    return task;
   };
 
-  delete = (id: number): boolean => {
-    const index = tasks.findIndex((task) => task.id === id);
+  delete = async (id: number) => {
+    try {
+      await prisma.task.delete({
+        where: { id },
+      });
 
-    if (index === -1) {
+      return true;
+    } catch (error) {
       return false;
     }
-
-    tasks.splice(index, 1);
-    return true;
   };
 }
 
